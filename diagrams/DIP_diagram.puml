@@ -1,0 +1,93 @@
+@startuml DIP - Dependency Inversion Principle
+
+title DIP - Before and After
+
+package "Before (Violation)" {
+    class EncodingModule_Old {
+        + encodeWithFiles()
+        + encodeBasedOnNetworkAndDatabase()
+    }
+    note right of EncodingModule_Old
+        Depends on concrete
+        implementations:
+        - File System
+        - Network
+        - Database
+    end note
+
+    class FileSystem {
+        BufferedReader
+        BufferedWriter
+    }
+
+    class Network {
+        URL
+        InputStream
+    }
+
+    class MyDatabase {
+        + write(data : String) : int
+    }
+
+    EncodingModule_Old --> FileSystem
+    EncodingModule_Old --> Network
+    EncodingModule_Old --> MyDatabase
+}
+
+package "After (Refactored)" {
+    interface IReader {
+        + read() : String
+    }
+
+    interface IWriter {
+        + write(data : String)
+    }
+
+    class EncodingModule {
+        - _reader : IReader
+        - _writer : IWriter
+        + encode()
+    }
+    note right of EncodingModule
+        Depends on abstractions
+        Not on concrete classes
+    end note
+
+    class FileReader {
+        - _filename : String
+        + read() : String
+    }
+
+    class NetworkReader {
+        - _url : String
+        + read() : String
+    }
+
+    class FileWriter {
+        - _filename : String
+        + write(data : String)
+    }
+
+    class DatabaseWriter {
+        - _database : MyDatabase
+        + write(data : String)
+    }
+
+    IReader <|.. FileReader
+    IReader <|.. NetworkReader
+    IWriter <|.. FileWriter
+    IWriter <|.. DatabaseWriter
+
+    EncodingModule --> IReader
+    EncodingModule --> IWriter
+
+    note bottom of EncodingModule
+        High-level module depends
+        on abstractions (interfaces)
+        Low-level modules implement
+        those abstractions
+    end note
+}
+
+@enduml
+

@@ -1,0 +1,101 @@
+@startuml ISP - Interface Segregation Principle
+
+title ISP - Before and After
+
+package "Before (Violation)" {
+    interface Door_Old {
+        + lock()
+        + unlock()
+        + open()
+        + close()
+        + timeOutCallback()
+        + proximityCallback()
+    }
+    note right of Door_Old
+        Fat interface
+        Forces implementations
+        to implement unused methods
+    end note
+
+    class SensingDoor_Old {
+        + lock()
+        + unlock()
+        + open()
+        + close()
+        + timeOutCallback()
+        + proximityCallback()
+    }
+    note right of SensingDoor_Old
+        timeOutCallback()
+        throws NotImplementedException
+    end note
+
+    class TimedDoor_Old {
+        + lock()
+        + unlock()
+        + open()
+        + close()
+        + timeOutCallback()
+        + proximityCallback()
+    }
+    note right of TimedDoor_Old
+        proximityCallback()
+        throws NotImplementedException
+    end note
+
+    Door_Old <|.. SensingDoor_Old
+    Door_Old <|.. TimedDoor_Old
+}
+
+package "After (Refactored)" {
+    interface Door {
+        + lock()
+        + unlock()
+        + open()
+        + close()
+    }
+    note right of Door
+        Basic door operations
+        Segregated interface
+    end note
+
+    interface ISensingDoor {
+        + proximityCallback()
+    }
+
+    interface ITimedDoor {
+        + timeOutCallback()
+    }
+
+    class SensingDoor {
+        + lock()
+        + unlock()
+        + open()
+        + close()
+        + proximityCallback()
+    }
+    note right of SensingDoor
+        Only implements what it needs
+        No exceptions
+    end note
+
+    class TimedDoor {
+        + lock()
+        + unlock()
+        + open()
+        + close()
+        + timeOutCallback()
+    }
+    note right of TimedDoor
+        Only implements what it needs
+        No exceptions
+    end note
+
+    Door <|-- ISensingDoor
+    Door <|-- ITimedDoor
+    ISensingDoor <|.. SensingDoor
+    ITimedDoor <|.. TimedDoor
+}
+
+@enduml
+

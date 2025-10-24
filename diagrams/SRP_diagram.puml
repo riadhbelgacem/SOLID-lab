@@ -1,0 +1,49 @@
+@startuml SRP - Single Responsibility Principle
+
+title SRP - Before and After
+
+package "Before (Violation)" {
+    class CarManager {
+        - _carsDb : List<Car>
+        + getFromDb(carId : String) : Car
+        + getCarsNames() : String
+        + getBestCar() : Car
+    }
+    note right of CarManager
+        Multiple Responsibilities:
+        1. Data Access
+        2. Formatting
+        3. Business Logic
+    end note
+}
+
+package "After (Refactored)" {
+    class CarRepository {
+        - _carsDb : List<Car>
+        + getById(carId : String) : Car
+        + getAllCars() : List<Car>
+    }
+    note right of CarRepository
+        Single Responsibility:
+        Data Access Only
+    end note
+
+    class CarFormatter {
+        + formatCarNames(cars : List<Car>) : String
+    }
+    note right of CarFormatter
+        Single Responsibility:
+        Formatting Only
+    end note
+
+    class CarComparator {
+        + getBestCar(cars : List<Car>) : Car
+    }
+    note right of CarComparator
+        Single Responsibility:
+        Business Logic Only
+    end note
+}
+
+@enduml
+

@@ -1,0 +1,68 @@
+@startuml LSP - Liskov Substitution Principle
+
+title LSP - Before and After
+
+package "Before (Violation)" {
+    class Duck_Old {
+        + quack()
+        + swim()
+    }
+
+    class ElectronicDuck_Old {
+        - _on : boolean
+        + quack()
+        + swim()
+        + turnOn()
+        + turnOff()
+    }
+    note right of ElectronicDuck_Old
+        Throws RuntimeException
+        when off - violates LSP
+        Cannot substitute Duck
+    end note
+
+    class Pool_Old {
+        + run()
+        - quack(Duck... ducks)
+        - swim(Duck... ducks)
+    }
+
+    Duck_Old <|-- ElectronicDuck_Old
+    Pool_Old --> Duck_Old : uses
+}
+
+package "After (Refactored)" {
+    class Duck {
+        + quack()
+        + swim()
+    }
+
+    class ElectronicDuck {
+        - _on : boolean
+        + quack()
+        + swim()
+        + turnOn()
+        + turnOff()
+    }
+    note right of ElectronicDuck
+        No exceptions thrown
+        Silent when off
+        Can safely substitute Duck
+    end note
+
+    class Pool {
+        + run()
+        - quack(Duck... ducks)
+        - swim(Duck... ducks)
+    }
+    note left of Pool
+        Ensures ElectronicDuck
+        is turned on before use
+    end note
+
+    Duck <|-- ElectronicDuck
+    Pool --> Duck : uses
+}
+
+@enduml
+

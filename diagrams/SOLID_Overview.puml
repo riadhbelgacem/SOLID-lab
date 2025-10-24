@@ -1,0 +1,79 @@
+@startuml SOLID Principles Overview
+
+title SOLID Principles Summary
+
+package "S - Single Responsibility Principle" {
+    class CarRepository {
+        Data Access Only
+    }
+    class CarFormatter {
+        Formatting Only
+    }
+    class CarComparator {
+        Business Logic Only
+    }
+    note right
+        Each class has
+        ONE reason to change
+    end note
+}
+
+package "O - Open/Closed Principle" {
+    interface Resource
+    class TimeSlotResource
+    class SpaceSlotResource
+    Resource <|.. TimeSlotResource
+    Resource <|.. SpaceSlotResource
+    note right
+        Open for extension
+        Closed for modification
+    end note
+}
+
+package "L - Liskov Substitution Principle" {
+    class Duck {
+        + quack()
+        + swim()
+    }
+    class ElectronicDuck {
+        + quack()
+        + swim()
+    }
+    Duck <|-- ElectronicDuck
+    note right
+        Subclass can substitute
+        parent class without
+        breaking behavior
+    end note
+}
+
+package "I - Interface Segregation Principle" {
+    interface Door
+    interface ISensingDoor
+    interface ITimedDoor
+    Door <|-- ISensingDoor
+    Door <|-- ITimedDoor
+    note right
+        Many small interfaces
+        better than one
+        fat interface
+    end note
+}
+
+package "D - Dependency Inversion Principle" {
+    interface IReader
+    interface IWriter
+    class EncodingModule {
+        - _reader : IReader
+        - _writer : IWriter
+    }
+    EncodingModule --> IReader
+    EncodingModule --> IWriter
+    note right
+        Depend on abstractions
+        not on concretions
+    end note
+}
+
+@enduml
+

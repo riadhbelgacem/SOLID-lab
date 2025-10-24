@@ -1,0 +1,59 @@
+@startuml OCP - Open Closed Principle
+
+title OCP - Before and After
+
+package "Before (Violation)" {
+    class ResourceAllocator_Old {
+        + allocate(resourceType : ResourceType) : int
+        + free(resourceType : ResourceType, resourceId : int)
+    }
+    note right of ResourceAllocator_Old
+        Uses switch statements
+        Must modify code to add
+        new resource types
+    end note
+
+    enum ResourceType {
+        TIME_SLOT
+        SPACE_SLOT
+    }
+}
+
+package "After (Refactored)" {
+    interface Resource {
+        + allocate() : int
+        + free(resourceId : int)
+    }
+
+    class ResourceAllocator {
+        + allocate(resource : Resource) : int
+        + free(resource : Resource, resourceId : int)
+    }
+    note right of ResourceAllocator
+        Open for extension
+        Closed for modification
+    end note
+
+    class TimeSlotResource {
+        + allocate() : int
+        + free(resourceId : int)
+        - findFreeTimeSlot() : int
+        - markTimeSlotBusy(resourceId : int)
+        - markTimeSlotFree(resourceId : int)
+    }
+
+    class SpaceSlotResource {
+        + allocate() : int
+        + free(resourceId : int)
+        - findFreeSpaceSlot() : int
+        - markSpaceSlotBusy(resourceId : int)
+        - markSpaceSlotFree(resourceId : int)
+    }
+
+    Resource <|.. TimeSlotResource
+    Resource <|.. SpaceSlotResource
+    ResourceAllocator --> Resource
+}
+
+@enduml
+
